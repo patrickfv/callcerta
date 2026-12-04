@@ -55,9 +55,10 @@ maps = {
             "name": "Planície Esmeralda",
             "thumb": "/assets/images/thumbs/emeraldplains.avif",
             "floors": [
-                { "path": "/assets/images/fulls/emeraldplains-bp1.avif", "floor": -1 }
+                { "path": "/assets/images/fulls/emeraldplains-bp1.avif", "floor": 0 },
+                { "path": "/assets/images/fulls/emeraldplains-bp2.avif", "floor": 1 }
             ]
-        },
+        },      
     "fortaleza": {
             "name": "Fortaleza",
             "thumb": "/assets/images/thumbs/fortress.avif",
