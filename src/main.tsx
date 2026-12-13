@@ -13,7 +13,7 @@ createRoot(document.getElementById('root')!).render(
     <BrowserRouter>
       <Routes>
         <Route path='/' element={<Home/>} />
-        <Route path='/map' element={<Floors/>} />
+        <Route path='/map/:idx' element={<Floors/>} />
       </Routes>
     </BrowserRouter>
   </StrictMode>,
