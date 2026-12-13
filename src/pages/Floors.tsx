@@ -16,7 +16,7 @@ const Floorname: FloorNameOptions = {
 function Floors() {
   const { idx } = useParams();
 
-  return idx ? (
+  return (
     <div className="container-fluid container-xl py-3 px-2 px-sm-3 px-md-4">
       <div className="row g-2 g-sm-3 g-lg-4">
         {
@@ -52,7 +52,7 @@ function Floors() {
         }
       </div>
     </div>
-  ) : ( <h1>Not Found!</h1>)
+  )
 }
 
 export default Floors;
