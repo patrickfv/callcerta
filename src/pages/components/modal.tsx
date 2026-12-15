@@ -18,13 +18,13 @@ function Controls() {
         <Container className='justify-fluid tools'>
             <Row>
                 <Col xs={6} md={4}>
-                    <Button variant="secondary" onClick={() => zoomOut()}>{'-'}</Button>
+                    <Button variant="secondary" onClick={() => zoomOut()}>{'Zoom -'}</Button>
                 </Col>
                 <Col xs={6} md={4}>
-                    <Button variant="primary" onClick={() => resetTransform()}>{'reset'}</Button> 
+                    <Button variant="primary" onClick={() => resetTransform()}>{'Zoom Reset'}</Button> 
                 </Col>
                 <Col xs={6} md={4}>
-                    <Button variant="secondary" onClick={() => zoomIn()}>{'+'}</Button> 
+                    <Button variant="secondary" onClick={() => zoomIn()}>{'Zoom +'}</Button> 
                 </Col>
             </Row>
         </Container>

@@ -18,5 +18,5 @@ createRoot(document.getElementById('root')!).render(
         <Route path='/map/:idx' element={<Floors/>} />
       </Routes>
     </BrowserRouter>
-  </StrictMode>,
+  </StrictMode>
 )
