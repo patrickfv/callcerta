@@ -1,4 +1,4 @@
-import { Container, Row, Modal, Button, Col } from 'react-bootstrap';
+import { Container, Row, Modal, Button, Col, Image } from 'react-bootstrap';
 import { TransformWrapper, TransformComponent, useControls } from 'react-zoom-pan-pinch';
 
 type ModalZoomProps = {
@@ -39,17 +39,18 @@ function ModalZoom(props: ModalZoomProps) {
         size="lg"
         fullscreen={true}
         aria-labelledby="contained-modal-title-vcenter"
-        centered>
+        centered
+        animation={true}>
             <Modal.Header closeButton>
             <Modal.Title>{ props.floor.name }</Modal.Title>
             </Modal.Header>
             <Modal.Body>
                     <TransformComponent>
-                    <img
+                    <Image
+                        fluid
                         alt={`view-${props.floor.name}`}
                         src={props.floor.path}
                         loading="lazy"
-                        className="card-img-top"
                         />
                     </TransformComponent>
                 </Modal.Body>
