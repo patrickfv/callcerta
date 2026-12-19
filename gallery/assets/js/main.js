@@ -240,7 +240,6 @@
 		 $main.poptrox({
 			baseZIndex: 20000,
 				caption: function($a) {
-
 					var s = '';
 
 					$a.nextAll().each(function() {
@@ -253,7 +252,25 @@
 				usePopupEasyClose: false,
 				fadeSpeed: 300,
 				onPopupClose: function() { $body.removeClass('modal-active'); },
-				onPopupOpen: function() { $body.addClass('modal-active'); },
+				onPopupOpen: function() { 
+					$body.addClass('modal-active');
+
+					const poptrox_popup = document.getElementsByClassName('poptrox-popup')[0]
+
+					let finded = false;
+					const interval = setInterval(function() {
+						if (finded) {
+							clearInterval(interval);
+							return;
+						};
+						const img = poptrox_popup.querySelector('img');
+						if (img) {
+							finded = true;
+							attachDragZoom(poptrox_popup);
+							attachDragZoomPointer(poptrox_popup);
+						}
+					}, 100)
+				},
 				overlayOpacity: 0,
 				popupCloserText: '',
 				popupHeight: 150,
@@ -270,7 +287,6 @@
 				windowMargin: 50
 			});
 			
-			// Hack: Set margins to 0 when 'xsmall' activates.
 			breakpoints.on('<=xsmall', function() {
 				$main[0]._poptrox.windowMargin = 0;
 			});
@@ -279,48 +295,162 @@
 				$main[0]._poptrox.windowMargin = 50;
 			});
 
-		const imgWrapper = document.getElementsByClassName('poptrox-popup');
-        function onMoveMouse(e) {
-            const box = e.currentTarget;
-            const imgTag = box.querySelector('img');
-            let elementX = 0;
-            let elementY = 0;
-            function rule3(a, b, c) { return (b * c) / a; }
+		function attachDragZoom(wrapper, options = {}) {
+			const imgElement = wrapper.querySelector('img');
+			const maxScale = options.maxScale ?? 2.5;
+			const dragThreshold = options.dragThreshold ?? 6; 
 
-            if (box) {
-                const rect = box.getBoundingClientRect();
+			let isPointerDown = false;
+			let hasDragged = false;
+			let startX = 0;
+			let startY = 0;
 
-                const elementWidth = rect.width;
-                const elementHeight = rect.height;
+			function getRelativeOrigin(clientX, clientY) {
+				const rect = imgElement.getBoundingClientRect();
+				const xPercent = ((clientX - rect.left) / rect.width) * 100;
+				const yPercent = ((clientY - rect.top) / rect.height) * 100;
+			return {
+				x: Math.max(0, Math.min(100, xPercent)),
+				y: Math.max(0, Math.min(100, yPercent)),
+			};
+		}
 
-                const xaxis0 = elementWidth / 2;
-                const yaxis0 = elementHeight / 2;
+		function applyZoom(scale, originX, originY) {
+			imgElement.style.transformOrigin = `${originX}% ${originY}%`;
+			imgElement.style.transform = `scale(${scale})`;
+		}
+		
+		function resetZoom() {
+			isPointerDown = false;
+			hasDragged = false;
+			imgElement.classList.remove("is-zooming");
+			imgElement.style.transform = "scale(1)";
+			imgElement.style.transformOrigin = "center center";
+		}
+		
+		function onMouseDown(event) {
+			if (event.button !== 0) return;
 
-                let positionX = e.offsetX;
-                let positionY = e.offsetY;
+			isPointerDown = true;
+			hasDragged = false;
+			startX = event.clientX;
+			startY = event.clientY;
+		}
 
-                elementX = (rule3(xaxis0, 100, positionX) - 100);
-                elementY = (rule3(yaxis0, 100, positionY) - 100) * -1;
+		function onMouseMove(event) {
+			if (!isPointerDown) return;
 
-                imgTag.style.transform = `scale(1.8) translate(${elementX* -1 / 3 }%, ${elementY * 1 / 3}%)`
-            }
+			const deltaX = event.clientX - startX;
+			const deltaY = event.clientY - startY;
+			const distance = Math.hypot(deltaX, deltaY);
 
-        }
+			if (!hasDragged && distance >= dragThreshold) {
+				hasDragged = true;
+				imgElement.classList.add("is-zooming");
+			}
 
-        for (const el of Array.from(imgWrapper)) {
-            
-            el.addEventListener('dblclick', function(e) {
-                onMoveMouse(e);
-                el.addEventListener('mousemove', onMoveMouse);
-            });
+			if (hasDragged) {
+			const origin = getRelativeOrigin(event.clientX, event.clientY);
+			applyZoom(maxScale, origin.x, origin.y);
+			}
+		}
 
-            function resetZoomListener(e) { 
-                e.currentTarget.querySelector('img').style.transform = `scale(1.0)  translate(${0}%, ${0}%)`; 
-                el.removeEventListener('mousemove', onMoveMouse); 
-            }
+		function onMouseUp() {
+			if (!isPointerDown) return;
+			resetZoom();
+		}
 
-            el.addEventListener('click', resetZoomListener);
-            el.addEventListener('mouseleave', resetZoomListener);
-        }
+		wrapper.addEventListener("dblclick", () => {
+			applyZoom(maxScale, origin.x, origin.y)
+		})
+
+		wrapper.addEventListener("mousedown", onMouseDown);
+		wrapper.addEventListener("mousemove", onMouseMove);
+		wrapper.addEventListener("mouseup", onMouseUp);
+		wrapper.addEventListener("blur", resetZoom);
+
+		return () => {
+			wrapper.removeEventListener("mousedown", onMouseDown);
+			wrapper.removeEventListener("mousemove", onMouseMove);
+			wrapper.removeEventListener("mouseup", onMouseUp);
+			wrapper.removeEventListener("blur", resetZoom);
+		};
+	}
+
+	function attachDragZoomPointer(wrapper, options = {}) {
+		const imgElement = wrapper.querySelector('img');
+		if (!imgElement) return () => {};
+
+		const maxScale = options.maxScale ?? 2.5;
+		const dragThreshold = options.dragThreshold ?? 6;
+
+		let activePointerId = null;
+		let hasDragged = false;
+		let startX = 0;
+		let startY = 0;
+
+		imgElement.draggable = false;
+		imgElement.style.touchAction = "none";
+
+		function resetZoom() {
+			activePointerId = null;
+			hasDragged = false;
+			imgElement.style.transform = "scale(1)";
+			imgElement.style.transformOrigin = "center center";
+		}
+
+		function onDragStart(event) {
+			event.preventDefault();
+		}
+
+		function onPointerDown(event) {
+			if (event.pointerType === "mouse" && event.button !== 0) return;
+
+			activePointerId = event.pointerId;
+			hasDragged = false;
+			startX = event.clientX;
+			startY = event.clientY;
+			imgElement.setPointerCapture(event.pointerId);
+		}
+
+		function onPointerMove(event) {
+			if (event.pointerId !== activePointerId) return;
+
+			const distance = Math.hypot(event.clientX - startX, event.clientY - startY);
+				if (!hasDragged && distance >= dragThreshold) {
+				hasDragged = true;
+			}
+
+			if (hasDragged) {
+				const rect = imgElement.getBoundingClientRect();
+				const x = Math.max(0, Math.min(100, ((event.clientX - rect.left) / rect.width) * 100));
+				const y = Math.max(0, Math.min(100, ((event.clientY - rect.top) / rect.height) * 100));
+				imgElement.style.transformOrigin = `${x}% ${y}%`;
+				imgElement.style.transform = `scale(${maxScale})`;
+			}
+		}
+
+		function onPointerEnd(event) {
+			if (event.pointerId !== activePointerId) return;
+			if (imgElement.hasPointerCapture(event.pointerId)) {
+				imgElement.releasePointerCapture(event.pointerId);
+			}
+			resetZoom();
+		}
+
+		wrapper.addEventListener("dragstart", onDragStart);
+		wrapper.addEventListener("pointerdown", onPointerDown);
+		wrapper.addEventListener("pointermove", onPointerMove);
+		wrapper.addEventListener("pointerup", onPointerEnd);
+		wrapper.addEventListener("pointercancel", onPointerEnd);
+
+		return () => {
+			wrapper.removeEventListener("dragstart", onDragStart);
+			wrapper.removeEventListener("pointerdown", onPointerDown);
+			wrapper.removeEventListener("pointermove", onPointerMove);
+			wrapper.removeEventListener("pointerup", onPointerEnd);
+			wrapper.removeEventListener("pointercancel", onPointerEnd);
+		};
+	}
 
 })(jQuery);
