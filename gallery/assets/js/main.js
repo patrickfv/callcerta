@@ -438,18 +438,18 @@
 			resetZoom();
 		}
 
-		wrapper.addEventListener("dragstart", onDragStart);
-		wrapper.addEventListener("pointerdown", onPointerDown);
-		wrapper.addEventListener("pointermove", onPointerMove);
-		wrapper.addEventListener("pointerup", onPointerEnd);
-		wrapper.addEventListener("pointercancel", onPointerEnd);
+		imgElement.addEventListener("dragstart", onDragStart);
+		imgElement.addEventListener("pointerdown", onPointerDown);
+		imgElement.addEventListener("pointermove", onPointerMove);
+		imgElement.addEventListener("pointerup", onPointerEnd);
+		imgElement.addEventListener("pointercancel", onPointerEnd);
 
 		return () => {
-			wrapper.removeEventListener("dragstart", onDragStart);
-			wrapper.removeEventListener("pointerdown", onPointerDown);
-			wrapper.removeEventListener("pointermove", onPointerMove);
-			wrapper.removeEventListener("pointerup", onPointerEnd);
-			wrapper.removeEventListener("pointercancel", onPointerEnd);
+			imgElement.removeEventListener("dragstart", onDragStart);
+			imgElement.removeEventListener("pointerdown", onPointerDown);
+			imgElement.removeEventListener("pointermove", onPointerMove);
+			imgElement.removeEventListener("pointerup", onPointerEnd);
+			imgElement.removeEventListener("pointercancel", onPointerEnd);
 		};
 	}
 
